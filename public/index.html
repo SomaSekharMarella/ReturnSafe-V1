@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReturnSafe — Sign in</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-brand">
+      <div class="logo-mark">RS</div>
+      <h1>ReturnSafe</h1>
+      <p>Retail product return fraud prevention. Verify purchases, enforce return windows, and audit every action.</p>
+    </section>
+
+    <section class="card auth-card">
+      <h2>Employee sign in</h2>
+      <p class="muted">Use your store credentials or a demo account to evaluate the live system.</p>
+
+      <div id="login-error" class="banner banner-error hidden" role="alert"></div>
+
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn btn-primary" id="login-btn">Sign in</button>
+      </form>
+
+      <div class="demo-row">
+        <button type="button" class="btn btn-ghost" id="fill-manager">Fill Manager Demo</button>
+        <button type="button" class="btn btn-ghost" id="fill-cashier">Fill Cashier Demo</button>
+      </div>
+      <p class="hint">Manager: manager / admin123 · Cashier: cashier1 / pass123</p>
+    </section>
+  </main>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

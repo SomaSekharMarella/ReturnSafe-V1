@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReturnSafe — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="logo-mark sm">RS</span>
+      <span>ReturnSafe</span>
+    </div>
+    <div class="nav-meta">
+      <span class="policy-chip" id="policy-chip">Per-Product Return Policy Active</span>
+      <span class="user-chip">
+        <strong id="nav-username">—</strong>
+        <span id="nav-role" class="badge badge-role">ROLE</span>
+      </span>
+      <button type="button" class="btn btn-outline" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tab-nav">
+    <button type="button" class="tab active" data-tab="register">Register Purchase</button>
+    <button type="button" class="tab" data-tab="verify">Verify &amp; Process Return</button>
+    <button type="button" class="tab manager-only hidden" data-tab="history">Return History</button>
+    <button type="button" class="tab manager-only hidden" data-tab="logs">Security &amp; Activity Logs</button>
+    <button type="button" class="tab manager-only hidden" data-tab="staff">Staff Management</button>
+  </nav>
+
+  <main class="page">
+    <section id="tab-register" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register a purchase</h2>
+          <p class="muted">Creates a unique ReturnSafe ID used at the returns counter.</p>
+          <div id="register-msg" class="banner hidden"></div>
+          <form id="register-form">
+            <label for="product_name">Product name</label>
+            <input id="product_name" name="product_name" required maxlength="150">
+
+            <div class="row-2">
+              <div>
+                <label for="unit_price">Unit price (₹)</label>
+                <input id="unit_price" name="unit_price" type="number" min="0" step="0.01" required>
+              </div>
+              <div>
+                <label for="quantity">Quantity</label>
+                <input id="quantity" name="quantity" type="number" min="1" step="1" required>
+              </div>
+            </div>
+
+            <label for="purchase_date">Purchase date</label>
+            <input id="purchase_date" name="purchase_date" type="date" required>
+
+            <label for="allowed_return_days">Allowed return period (days)</label>
+            <input id="allowed_return_days" name="allowed_return_days" type="number" min="0" max="365" step="1" value="7" placeholder="e.g., 7, 15, 30" required>
+
+            <button type="submit" class="btn btn-primary">Register purchase</button>
+          </form>
+        </div>
+
+        <div id="receipt-wrap" class="card receipt hidden">
+          <p class="receipt-kicker">Digital receipt</p>
+          <h3 id="receipt-product"></h3>
+          <p class="receipt-id" id="receipt-id"></p>
+          <dl class="receipt-meta">
+            <div><dt>Unit price</dt><dd id="receipt-price"></dd></div>
+            <div><dt>Quantity</dt><dd id="receipt-qty"></dd></div>
+            <div><dt>Date</dt><dd id="receipt-date"></dd></div>
+            <div><dt>Registered by</dt><dd id="receipt-by"></dd></div>
+          </dl>
+          <p class="receipt-policy" id="receipt-window"></p>
+          <button type="button" class="btn btn-primary" id="copy-id-btn">Copy ID</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-verify" class="tab-panel hidden">
+      <div class="card">
+        <h2>Verify purchase &amp; process return</h2>
+        <form id="verify-form" class="inline-form">
+          <label for="lookup_id">Purchase ID</label>
+          <input id="lookup_id" name="lookup_id" placeholder="RS-10245" required>
+          <button type="submit" class="btn btn-primary">Look up</button>
+        </form>
+        <p class="hint">Try seeded IDs: RS-10245 (eligible, 10-day policy, 3 units), RS-10991 (7-day policy, expired), RS-11500 (30-day policy, fully returned).</p>
+        <div id="verify-msg" class="banner hidden"></div>
+      </div>
+
+      <div id="verify-result" class="card hidden">
+        <div class="result-head">
+          <div>
+            <h3 id="v-product"></h3>
+            <p class="muted" id="v-id"></p>
+          </div>
+          <span id="v-status" class="badge"></span>
+        </div>
+        <div class="qty-strip">
+          <div><span>Purchased</span><strong id="v-total"></strong></div>
+          <div><span>Returned</span><strong id="v-returned"></strong></div>
+          <div><span>Remaining</span><strong id="v-remaining"></strong></div>
+          <div><span>Unit price</span><strong id="v-price"></strong></div>
+        </div>
+        <div class="policy-facts">
+          <div><span>Product return policy</span><strong id="v-policy"></strong></div>
+          <div><span>Return deadline</span><strong id="v-deadline"></strong></div>
+        </div>
+        <div id="v-eligible" class="eligibility"></div>
+        <form id="return-form" class="hidden">
+          <label for="return_quantity">Quantity to return</label>
+          <input id="return_quantity" class="qty-input" name="return_quantity" type="number" min="1" step="1" required>
+          <div class="action-row">
+            <button type="submit" class="btn btn-approve">Approve &amp; Process Return</button>
+            <button type="button" class="btn btn-reject" id="show-reject-btn">Cancel / Reject Return</button>
+          </div>
+          <div id="reject-panel" class="reject-panel hidden">
+            <label for="rejection_reason">Rejection reason</label>
+            <select id="rejection_reason">
+              <option value="Product physically damaged">Product physically damaged</option>
+              <option value="Seal broken / signs of heavy use">Seal broken / signs of heavy use</option>
+              <option value="Missing box / accessories">Missing box / accessories</option>
+              <option value="Other">Other (specify)</option>
+            </select>
+            <label for="rejection_note">Note</label>
+            <textarea id="rejection_note" rows="2" maxlength="200" placeholder="Required when reason is Other (specify)"></textarea>
+            <button type="button" class="btn btn-reject" id="confirm-reject-btn">Confirm rejection</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="card">
+        <h2>Return history</h2>
+        <p class="muted">Approved refunds and returns cancelled after inspection.</p>
+        <div class="filter-row" id="history-tabs">
+          <button type="button" class="btn btn-chip active" data-history="approved">Approved &amp; Completed Returns</button>
+          <button type="button" class="btn btn-chip" data-history="rejected">Cancelled / Rejected Returns</button>
+        </div>
+
+        <div id="history-approved">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Returned at</th>
+                  <th>Purchase ID</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Refund</th>
+                  <th>Processed by</th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="history-rejected" class="hidden">
+          <p class="muted">Damaged goods and policy violations. These do not reduce remaining quantity.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rejected at</th>
+                  <th>Purchase ID</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Rejection reason</th>
+                  <th>Rejected by</th>
+                </tr>
+              </thead>
+              <tbody id="rejected-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-logs" class="tab-panel hidden">
+      <div class="card">
+        <h2>Security &amp; activity logs</h2>
+        <div class="filter-row" id="log-filters">
+          <button type="button" class="btn btn-chip active" data-status="All">All</button>
+          <button type="button" class="btn btn-chip" data-status="Success">Success</button>
+          <button type="button" class="btn btn-chip" data-status="Rejected">Rejected</button>
+          <button type="button" class="btn btn-chip" data-status="Alert">Alert</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Employee</th>
+                <th>Action</th>
+                <th>Reference</th>
+                <th>Details</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-staff" class="tab-panel hidden">
+      <div class="card card-narrow">
+        <h2>Add new employee</h2>
+        <p class="muted">Create a cashier or manager account. Return periods are set on each purchase, not as a shop-wide window. Usernames must be unique.</p>
+        <div id="staff-msg" class="banner hidden"></div>
+        <form id="staff-form">
+          <label for="new_username">Username</label>
+          <input id="new_username" name="username" required minlength="3" maxlength="50">
+          <label for="new_password">Password</label>
+          <input id="new_password" name="password" type="password" required minlength="6">
+          <label for="new_role">Role</label>
+          <select id="new_role" name="role" required>
+            <option value="CASHIER">CASHIER</option>
+            <option value="MANAGER">MANAGER</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Create employee</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
